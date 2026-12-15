@@ -38,10 +38,11 @@ class CIControlLoopProofTests(unittest.TestCase):
         self.assertIn("Execute Windows production-path selftest", text)
         self.assertIn("Test-WindowsPlatformSelfTest.ps1", text)
 
-    def test_pr_concurrency_does_not_cancel_post_merge_main_proof(self) -> None:
+    def test_pr_concurrency_and_no_post_merge_regression(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
-        self.assertIn("push:\n    branches: [main]", text)
+        self.assertNotRegex(text, r"(?m)^  push:")
+        self.assertIn("workflow_dispatch:", text)
         self.assertIn("pull_request:\n    branches: [main]", text)
 
     def test_dependabot_tracks_github_actions_updates(self) -> None:
